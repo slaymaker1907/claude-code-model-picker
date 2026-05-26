@@ -12,9 +12,10 @@ When invoked (or triggered automatically), it outputs a terse recommendation:
 Recommendation: Sonnet 4.6 — high
 Why: Standard multi-file debugging — Sonnet's daily-driver sweet spot.
 Fallback (cheaper): Sonnet 4.6 — medium, if the bug turns out to be shallow.
+Level: If already at high or above: no change needed. If at medium: bump up.
 ```
 
-It covers Haiku 4.5, Sonnet 4.6, and Opus 4.7 across all thinking levels, with guidance on cost/power trade-offs, context window limits, and the Opus-to-plan → Sonnet-to-execute handoff pattern.
+Covers Sonnet 4.6 (low through max) and Opus 4.7, with guidance on cost/power trade-offs, cache-aware switching, and the Opus-to-plan → Sonnet-to-execute handoff. Haiku is not recommended — Sonnet low is a better choice for lightweight tasks.
 
 ## Installation
 
@@ -22,18 +23,28 @@ Claude Code skills are installed locally by copying the skill directory into `~/
 
 ```bash
 # Clone or download this repo, then:
-cp -r model-picker ~/.claude/skills/
+mkdir -p ~/.claude/skills/model-picker
+cp SKILL.md ~/.claude/skills/model-picker/SKILL.md
 ```
-
-Or manually: create `~/.claude/skills/model-picker/SKILL.md` and paste in the contents of [`SKILL.md`](SKILL.md).
 
 Restart Claude Code and the skill will appear in your available skills list.
 
+## Updating
+
+After pulling changes from this repo:
+
+```bash
+cp SKILL.md ~/.claude/skills/model-picker/SKILL.md
+```
+
+Then restart Claude Code (or open a new session).
+
 ## Usage
 
-Type `/model-picker` in Claude Code, or just ask "what model should I use?" — the skill also self-triggers on model-mismatch signals (burning thinking on trivial edits, repeated tool-loop failures, user comments about cost or latency).
+Type `/model-picker` in Claude Code, or just ask "what model should I use?" — the skill also self-triggers when it detects repeated tool-loop failures or plan/implementation drift.
 
 ## Files
 
 - `SKILL.md` — the skill definition
 - `evals/evals.json` — evaluation scenarios used during development
+- `AGENTS.md` — instructions for editing and maintaining this skill

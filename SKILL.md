@@ -1,6 +1,6 @@
 ---
 name: model-picker
-description: Recommend the right Claude Code model + thinking level (Haiku 4.5, Sonnet 4.6, or Opus 4.7 at low/medium/high/xhigh/max) for the current coding task. Use whenever the user asks "what model should I use", "is this the right model", mentions `/model`, complains about cost / latency / quality of responses, OR when you (Claude) notice the active model is mismatched — e.g., burning visible thinking on trivial edits, or hitting repeated tool-loop failures and losing the plot on a complex multi-file change. Self-trigger proactively on those signals; don't wait to be asked. Output a single recommendation with a brief justification — the user configures via `/model`.
+description: Recommend the right Claude Code model + thinking level (Sonnet 4.6 or Opus 4.7) for the current coding task. Use whenever the user asks "what model should I use", "is this the right model", mentions `/model`, complains about cost / latency / quality of responses, OR when you (Claude) notice the active model is mismatched — e.g., hitting repeated tool-loop failures and losing the plot on a complex multi-file change. Self-trigger proactively on those signals; don't wait to be asked. Output a single recommendation with a brief justification — the user configures via `/model`.
 ---
 
 # Model Picker
@@ -11,7 +11,7 @@ Pick one model + thinking level for the task at hand. Be terse: a recommendation
 
 | Model | Thinking levels | Input / Output ($/MTok) | Context | Max output |
 |---|---|---|---|---|
-| Haiku 4.5 | *(single mode — no thinking dial)* | $1 / $5 | **200k** | 64k |
+| Haiku 4.5 ⚠️ | *(single mode — no thinking dial)* | $1 / $5 | **200k** | 64k |
 | Sonnet 4.6 | low, medium, high, max | $3 / $15 | 1M | 64k |
 | Opus 4.7 | low, medium, high, **xhigh**, max | $5 / $25 | 1M | 128k |
 
@@ -19,7 +19,7 @@ Pick one model + thinking level for the task at hand. Be terse: a recommendation
 
 ## Power ranking (weakest → strongest)
 
-1. Haiku 4.5
+1. Haiku 4.5 *(not recommended — see selection guidelines)*
 2. Opus 4.7 — low *(thinking-starved; underperforms a thinking Sonnet on agentic loops)*
 3. Sonnet 4.6 — low
 4. Sonnet 4.6 — medium
@@ -74,9 +74,10 @@ If task description + already-loaded context clearly exceeds 200k, Haiku is off 
 
 ## Selection guidelines
 
-**Haiku 4.5** — fast mechanical work: regex/grep sweeps, throwaway scripts, syntax checks, pre-filtering log files (within 200k). Don't use it when reasoning has to span files or when the codebase context is large. **Important:** Haiku requires manual user approval for every tool call — avoid it for tasks that involve many sequential tool calls (file edits, builds, multi-step installs), as constant approval prompts will slow work to a crawl. Reserve Haiku for truly one-shot lookups or when the user is actively supervising each step.
+**Haiku 4.5 — ⚠️ Not recommended.** Despite its low cost, Haiku produces noticeably weaker results that require significantly more back-and-forth to correct — the correction overhead erases the cost savings. It also requires manual user approval for every tool call, compounding the friction. **Use Sonnet 4.6 — low instead** for any task you'd consider Haiku for. Sonnet-low is nearly as cheap, far more reliable, and doesn't require per-tool approval.
 
-**Sonnet 4.6 (medium / high / max)** — *"Sonnet for the work."* The daily workhorse for full-time coding:
+**Sonnet 4.6 (low / medium / high / max)** — *"Sonnet for the work."* The daily workhorse for full-time coding:
+- `low` — mechanical one-shot tasks: grep sweeps, throwaway scripts, syntax checks, simple lookups. Covers everything Haiku was intended for, without the quality issues or approval friction.
 - `medium` — simple feature work, light bug fixes, routine edits in a known codebase.
 - `high` — general implementation, interactive CLI sessions, normal debugging. Sensible default.
 - `max` — complex multi-file refactors, dense runtime debugging, tricky edge-case test writing.
@@ -107,7 +108,7 @@ Auto-trigger **only on upgrade signals** — cases where the current model is cl
 
 | Task signal | Recommendation |
 |---|---|
-| grep across repo, throwaway script, one-shot regex (single tool call) | Haiku |
+| grep across repo, throwaway script, one-shot regex | Sonnet — low |
 | Routine feature, single-file bug fix, known patterns | Sonnet — medium or high |
 | Multi-file refactor, tricky debugging, edge-case tests | Sonnet — max |
 | "Design …", "how should I architect …", `/create-plan` | Opus 4.7 — high or xhigh |
